@@ -1,6 +1,6 @@
 ---
 name: draft-from-code
-description: Draft the Methods (and the results-based parts of Results) of an mrphys manuscript from the project's code repositories and results files, with a provenance record for every detail, and generate reproducible scripts that make journal-standard figures and booktabs tables. Use when the user asks to write Methods from the code, describe the training/pipeline, or make figures or tables from results, or when the paper's CLAUDE.md lists code or results.
+description: Draft the Methods (and the results-based parts of Results) of an mrphys manuscript from the author's notes plus the project's code repositories and results files, with the level of detail calibrated on similar group papers, with a provenance record for every detail, and generate reproducible scripts that make journal-standard figures and booktabs tables. Use when the user asks to write Methods from the code, describe the training/pipeline, or make figures or tables from results, or when the paper's CLAUDE.md lists code or results.
 ---
 
 # Draft Methods, figures and tables from code and results
@@ -35,12 +35,38 @@ treat everything you write there as published.
   aggregate `.csv` back in only if the user wants it).
 
 ## A. Methods from code
-1. Map the repository: README, entry points (train, predict, evaluate), configuration files, launch or
+The author decides what the Methods say and how much detail they give; the code supplies the exact
+values. Code alone does not show what matters to the paper, so do not draft from code alone.
+
+1. **Get the author's notes.** Read `notes/methods.md` (or the file `methods notes:` in `CLAUDE.md`
+   names). If there are none, say that a few lines of notes give a much better draft, point to
+   `../../templates/methods-notes.md`, and offer two routes:
+   - the author writes notes from the template into `notes/methods.md` (recommended); or
+   - you write an **outline** (not prose) from the code and similar papers into `notes/methods.md`, in
+     the template's format, for the author to edit; draft only after they confirm it.
+   Draft from code without notes only if the user insists, and then say that the level of detail is
+   your guess.
+2. **Calibrate the level of detail** from similar papers, in this order:
+   - papers listed under `similar papers:` in `CLAUDE.md` (local PDF or `.tex`, arXiv ID or DOI): read
+     their Methods and the Results parts being drafted;
+   - the Methods exemplars for the category, `../../references/exemplars/<category>/methods-*.md`
+     (if the category has none, the other category's);
+   - if the plugin's `../../corpus/` exists (maintainers only; it is git-ignored), 1–2 papers of the
+     same category and venue from `corpus/index.csv`.
+   Note for each: subsections and their order, how many sentences each pipeline stage gets, which
+   details are in the main text and which in Supporting Information, and how hyperparameters and
+   software are reported. Use these papers for structure and depth only; do not copy their wording.
+3. **Write a detail plan** in a few lines at the top of `notes/methods.md` (under the author's notes,
+   marked as yours): per subsection, what goes in the main text, what goes in Supporting Information,
+   and what is left out. The author's notes win over the similar papers. Show the plan to the user
+   with the draft.
+4. Map the repository: README, entry points (train, predict, evaluate), configuration files, launch or
    job scripts, and the saved configuration or log of the run the paper reports (`run:` in `CLAUDE.md`).
    If the pipeline is built on a framework (e.g. nnU-Net, MONAI), note the framework, its version and
    its plan or config file; describe what the paper changed and cite the framework for the rest.
-2. Extract each detail below that applies, **exactly as written in the code**, no rounding or unit
-   changes (write `3e-4` as $3\times10^{-4}$, not "about 0.0003"):
+5. Extract each detail below that applies, **exactly as written in the code**, no rounding or unit
+   changes (write `3e-4` as $3\times10^{-4}$, not "about 0.0003"). Extract all of them even if the plan
+   leaves some out: the provenance file is the full record.
    - stages of the pipeline and the decision logic between them (thresholds, rules, fall-backs)
    - inputs: channels, image size, resampling, normalisation, cropping, frames or slices used
    - architecture: network type, depth, channels, number of parameters if logged
@@ -52,27 +78,31 @@ treat everything you write there as published.
    - metrics and statistics as implemented (e.g. which HD percentile, which ICC form, test used)
    - software versions (Python, framework, key packages) from the lock file or
      `<env> -m pip list` / `conda list`; hardware and training time only if a log records them
-3. Where the value comes from matters. Prefer, in order: the saved config or log of the reported run >
+6. Where the value comes from matters. Prefer, in order: the saved config or log of the reported run >
    arguments in its launch script > config file > defaults in the code > library defaults (give the
-   library version). If two sources disagree, report both to the user rather than choosing.
-4. Write `notes/code-provenance.md` in the paper repo: one table row per detail with **Detail | Value |
+   library version). If two sources disagree, or the code disagrees with the author's notes, report both
+   to the user rather than choosing.
+7. Write `notes/code-provenance.md` in the paper repo: one table row per detail with **Detail | Value |
    Source** (`<repo>@<short hash>:<path>:<line>`) **| Kind** (run log, launch args, config, code default,
-   library default) **| Used in** (section file). Add a header line with each repository, commit and
-   date read. Keep it current when you redraft.
-5. Draft the Methods following the writing rules of `../draft-section/SKILL.md`. Copy values from the
-   provenance file only. After each sentence that states a code-derived value, add a LaTeX comment on
-   the same line: `% src: <repo>@<hash>:<path>:<line>`. Put long hyperparameter lists in Supporting
-   Information as a table, with the same sources in comments.
-6. The code does not settle these, so write `\todo{}` and never fill them in yourself: ground-truth
-   annotators and their experience, review of labels, ethics committee, approval reference and date,
-   consent, recruitment and inclusion criteria, demographics and clinical data, scanner and acquisition
-   parameters (unless the user points to a summary), hardware and training time when not logged, and
-   **the reason for each design choice** unless a code comment or the user states it.
+   library default) **| Used in** (section file, Supporting Information, or "not reported"). Add a header
+   line with each repository, commit and date read. Keep it current when you redraft.
+8. Draft the Methods following the notes, the detail plan and the writing rules of
+   `../draft-section/SKILL.md`. Copy values from the provenance file only. After each sentence that
+   states a code-derived value, add a LaTeX comment on the same line:
+   `% src: <repo>@<hash>:<path>:<line>`. Details the plan sends to Supporting Information go in a table
+   there, with the same sources in comments.
+9. The code does not settle these, so take them from the author's notes or write `\todo{}`, and never
+   fill them in yourself: ground-truth annotators and their experience, review of labels, ethics
+   committee, approval reference and date, consent, recruitment and inclusion criteria, demographics and
+   clinical data, scanner and acquisition parameters, hardware and training time when not logged, and
+   **the reason for each design choice** unless the notes or a code comment state it.
 
 ## B. Figures and tables from results
-1. Inspect each results file in place with the code environment: columns, number of rows, missing
-   values, units. Print only summaries, not per-case rows. If the request does not say which figures and
-   tables to make, propose the category defaults from `../../references/figures-tables.md` (for
+1. Read the author's notes for the Results (`notes/results.md`) and the Results of the similar papers
+   from step A.2: they decide which comparisons matter and what goes in the main text or Supporting
+   Information. Inspect each results file in place with the code environment: columns, number of rows,
+   missing values, units. Print only summaries, not per-case rows. If neither the request nor the notes
+   say which figures and tables to make, propose the category defaults from `../../references/figures-tables.md` (for
    segmentation: best/median/worst cases by DSC, accuracy table, Bland-Altman plots and agreement table
    with ICC, optional DSC distributions, processing time) and ask which to make.
 2. Copy `../../templates/figure_style.py` to the paper's `scripts/figure_style.py` if it is not there,
@@ -104,5 +134,6 @@ treat everything you write there as published.
 1. Run `python3 ../../scripts/lint_tex.py <edited .tex files>` and fix what it reports.
 2. Run `git status` in the paper repo. Only `sections/`, `figures/`, `tables/`, `scripts/` and `notes/`
    should have changed; no data files. Stop and tell the user if anything else appears.
-3. Tell the user: what was drafted or generated, the commit(s) described, conflicts between sources,
+3. Tell the user: what was drafted or generated, the detail plan used, the commit(s) described,
+   code details left out of the text or moved to Supporting Information, conflicts between sources,
    every `\todo` left in, how to rerun the scripts (exact command), and anything you did not run.

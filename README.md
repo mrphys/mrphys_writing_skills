@@ -4,8 +4,8 @@ A Claude Code plugin for drafting and reviewing papers in the group's house styl
 
 - **draft-section** writes or rewrites a section (Introduction, Methods, Results, Discussion,
   Conclusion, abstract) from your notes, an outline or a rough draft.
-- **draft-from-code** writes the Methods from your code repository, recording where every detail came
-  from, and writes scripts that turn your results files into journal-standard figures and tables.
+- **draft-from-code** writes the Methods from your notes and your code repository, recording where every
+  detail came from, and writes scripts that turn your results files into journal-standard figures and tables.
 - **style-review** checks a manuscript against the group style guide and reports or applies fixes.
 
 All skills load the same style guide (`references/style-guide.md`), so changing the guide changes how
@@ -63,16 +63,25 @@ What to expect:
 - If the journal, the section or the main claim is unclear, it asks one question before drafting.
 
 ### 4. Draft Methods, figures and tables from code
-Fill in "Code and results" in the paper's `CLAUDE.md` (code path or GitHub URL, commit, run,
-environment, results files), then ask, for example:
+1. Fill in "Code and results" in the paper's `CLAUDE.md` (code path or GitHub URL, commit, run,
+   environment, results files, and 1–3 `similar papers` whose level of detail you want).
+2. **Write short Methods notes first (recommended).** Copy `templates/methods-notes.md` to the paper's
+   `notes/methods.md` and fill in bullet points: the subsections, what each must say and how deep, what
+   goes to Supporting Information, why you made the main design choices, and what the code does not
+   contain (ground truth, ethics, cohort). The code knows the values but not what matters to the paper,
+   so a draft from code alone describes everything at the same depth. Without notes the skill offers to
+   write an outline for you to edit first.
+3. Then ask, for example:
 ```
-Draft the Methods training subsection from the code
+Draft the Methods from my notes in notes/methods.md and the code
 Make the best/median/worst figure and the Bland-Altman plots from the test results
 Make the accuracy table from results/test_metrics.csv
 ```
 or call `/mrphys-writing:draft-from-code`.
 
 What to expect:
+- A short **detail plan** (main text / Supporting Information / left out per subsection), based on your
+  notes and the similar papers, shown with the draft.
 - **Methods** with values copied exactly from the code (loss, optimiser, learning rate and schedule,
   epochs, batch size, splits, augmentations with their values, pre- and post-processing, decision logic,
   software versions). Each sentence carries a `% src: repo@hash:path:line` comment, and
@@ -125,6 +134,7 @@ Output lines look like `file:line: [rule] message`.
 | `references/open-questions.md` | Conventions the group has not settled, and the decisions made so far | Recording a new decision |
 | `skills/*/SKILL.md` | Step-by-step instructions each skill follows (`draft-section`, `draft-from-code`, `style-review`) | Changing what a skill *does*, not the style |
 | `templates/paper-CLAUDE.md` | Per-paper setup file | Adding a field the skills should read |
+| `templates/methods-notes.md` | Notes template authors fill in before draft-from-code drafts Methods | Changing what authors are asked for |
 | `templates/figure_style.py` | Shared plotting and table helper that draft-from-code copies into each paper's `scripts/` | Changing figure defaults (fonts, widths, palette) for new papers |
 | `.claude-plugin/plugin.json` | Plugin name and version | Every release |
 

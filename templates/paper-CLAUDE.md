@@ -26,7 +26,12 @@ Copy this file into a paper's repository as `CLAUDE.md` and fill it in. The mrph
 
 ## Code and results (read by draft-from-code; delete this section if not used)
 Point at the code and results the paper reports. Raw data and images are read where they are and are
-never copied into this repository.
+never copied into this repository. Write `notes/methods.md` first (template:
+`templates/methods-notes.md` in the plugin): your notes decide what the Methods say and how much detail
+they give; the code only supplies the exact values.
+- methods notes: `notes/methods.md`   (and `notes/results.md` for which results to show)
+- similar papers: <1–3 group or venue papers whose Methods/Results depth you want to match: local PDF or
+  .tex path, arXiv ID or DOI>
 - code:
   - `~/code/<repo>`   (local path preferred; or https://github.com/mrphys/<repo>). Role: <training | inference | analysis>
 - commit: <hash or tag of the version the paper describes; default: HEAD of the local clone>
