@@ -21,6 +21,10 @@ description: Draft or rewrite a section of an mrphys manuscript (Introduction, T
 4. Find the inputs: the user's notes/outline, existing `.tex` for neighbouring sections, the `.bib` file,
    and figure files or captions referenced by this section.
 
+For Methods, or Results built from results files, check the paper's `CLAUDE.md` for "Code and results".
+If it lists code or results, follow `../draft-from-code/SKILL.md` for those parts: it extracts the
+details from the code with their sources and makes the figures and tables.
+
 If the target journal, the section, or the core claim is unclear and cannot be found in the files, ask
 one concise question before drafting.
 

@@ -20,7 +20,26 @@ Copy this file into a paper's repository as `CLAUDE.md` and fill it in. The mrph
 ## Files
 - Main: `main.tex`; sections in `sections/`
 - Bibliography: `refs.bib`
-- Figures: `figures/`
+- Figures: `figures/` (made by `scripts/make_figures.py`)
+- Tables: `tables/` (made by `scripts/make_tables.py`; needs `\usepackage{booktabs}`)
+- Provenance of code-derived details: `notes/code-provenance.md`
+
+## Code and results (read by draft-from-code; delete this section if not used)
+Point at the code and results the paper reports. Raw data and images are read where they are and are
+never copied into this repository.
+- code:
+  - `~/code/<repo>`   (local path preferred; or https://github.com/mrphys/<repo>). Role: <training | inference | analysis>
+- commit: <hash or tag of the version the paper describes; default: HEAD of the local clone>
+- run: <the trained model or run reported, e.g. `runs/2026-10-02_final/` (its saved config and log)>
+- environment: <command that runs Python in the code repo's environment, e.g. `conda run -n <env> python`
+  or `~/code/<repo>/.venv/bin/python`>
+- results:
+  - `<path/to/test_metrics.csv>`: <what one row is and the key columns, e.g. one row per case and
+    frame; DSC and HD per structure>
+  - `<path/to/volumes.csv>`: <e.g. manual and predicted EDV, ESV, EF, mass per case>
+- images: `<path>`: <images and masks for example-case figures; read in place>
+- summary statistic: <mean ± SD | median [IQR] | by Shapiro-Wilk per variable>
+- figure widths: <e.g. single column 90 mm, full width 190 mm (Elsevier)>
 
 ## Status / notes
 <What is drafted, what is waiting on results, co-author preferences.>
