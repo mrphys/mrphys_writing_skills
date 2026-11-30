@@ -12,3 +12,7 @@ Each excerpt has:
 Source: Phase 4 of `docs/style-guide-plan.md`, chosen from high-weight, non-held-out papers.
 To add one, copy a paragraph verbatim from a group paper and give it the same three fields. Only use text
 from published papers or preprints, or from unpublished drafts with the authors' agreement.
+
+Excerpts from a journal's published version (e.g. `segmentation/methods-training.md`, from Radiology: AI)
+carry the journal's copy-editing. Say so at the top of the file and give the group's own forms in each
+"Do differently now" note, so drafts do not pick up the journal's house style.
