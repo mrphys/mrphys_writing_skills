@@ -43,7 +43,7 @@ Then fill it in. The fields that matter most:
 | Core claims | What the paper must convince a reviewer of. Drafts are built around these claims. |
 | Paper-specific notation | Symbols and terms defined in this paper. These override the general guide. |
 | Files | Where the `.tex`, `.bib` and figures live. |
-| Code and results | Code repositories, the commit and run the paper reports, the code's Python environment, and results files. Only needed for draft-from-code. |
+| Code and results | One entry per code repository (e.g. training and testing kept apart), each with its role, commit, run and Python environment; results files. Only needed for draft-from-code. |
 
 If `CLAUDE.md` is missing, the skills guess the category from the paper and tell you which one they used.
 
@@ -63,8 +63,16 @@ What to expect:
 - If the journal, the section or the main claim is unclear, it asks one question before drafting.
 
 ### 4. Draft Methods, figures and tables from code
-1. Fill in "Code and results" in the paper's `CLAUDE.md` (code path or GitHub URL, commit, run,
-   environment, results files, and 1–3 `similar papers` whose level of detail you want).
+1. Fill in "Code and results" in the paper's `CLAUDE.md`: one entry per code repository (local path or
+   GitHub URL, role, commit, run, environment), the results files, and 1–3 `similar papers` whose level
+   of detail you want.
+   - **Training and testing in different repositories** (e.g. training on a remote GPU machine, testing
+     locally): list both, each with its role. Details are taken from the repository that did each step,
+     and it checks that testing loads the reported model and pre-processes the images as training did.
+   - **Code on a remote machine:** copy the repository (and the run's saved config and logs) to your
+     computer, set `origin:` to where it came from and `environment: none`. It is read, never run; its
+     remote paths are read for meaning and kept out of the paper. If the copy has no `.git`, paste the
+     output of `git rev-parse HEAD` from the remote machine as its `commit:`.
 2. **Write short Methods notes first (recommended).** Copy `templates/methods-notes.md` to the paper's
    `notes/methods.md` and fill in bullet points: the subsections, what each must say and how deep, what
    goes to Supporting Information, why you made the main design choices, and what the code does not
@@ -84,7 +92,7 @@ What to expect:
   notes and the similar papers, shown with the draft.
 - **Methods** with values copied exactly from the code (loss, optimiser, learning rate and schedule,
   epochs, batch size, splits, augmentations with their values, pre- and post-processing, decision logic,
-  software versions). Each sentence carries a `% src: repo@hash:path:line` comment, and
+  software versions). Each sentence carries a `% src: name@hash:path:line` comment, and
   `notes/code-provenance.md` lists every detail with its source. Check that file.
 - `\todo{}` for what code cannot tell it: annotators, ethics, consent, cohort, acquisition, hardware
   (unless logged) and the reasons for design choices.

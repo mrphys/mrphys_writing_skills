@@ -13,22 +13,28 @@ treat everything you write there as published.
    results file needed for the request, ask for it in one question.
 2. Follow the "Before writing" steps of `../draft-section/SKILL.md` (style guide, category file, venue
    file, exemplars). For figures or tables also read `../../references/figures-tables.md`.
-3. Pin down each code repository:
-   - Local path: `git -C <repo> rev-parse --short HEAD` and `git -C <repo> status --porcelain`. If the
-     tree has uncommitted changes, or HEAD differs from the `commit:` in `CLAUDE.md`, tell the user
-     before going on: the paper must describe one known version.
+3. Pin down each code repository listed under `code:` (often several: e.g. training on a remote GPU
+   machine, testing and analysis locally). Refer to each by its `name:` from here on.
+   - Local clone: `git -C <path> rev-parse --short HEAD` and `git -C <path> status --porcelain`. If the
+     tree has uncommitted changes, or HEAD differs from its `commit:`, tell the user before going on:
+     the paper must describe one known version of each repository.
+   - Copy of a remote repository (`origin:` copied from a host): read it, never run it. If it has no
+     `.git`, take the hash from its `commit:`; if none is given, ask the author to run
+     `git rev-parse HEAD` on the remote machine, and meanwhile record the source as
+     `<name>@unknown`. Do not connect to the remote machine yourself.
    - GitHub URL: clone it into a temporary directory **outside** the paper repository
      (`git clone <url> <tmp>`, then check out the `commit:` if given) and record the hash.
-4. Find the code environment: the `environment:` command in `CLAUDE.md`, otherwise the repo's `.venv`,
-   conda environment, `requirements*.txt`, `pyproject.toml` or lock file. If it is still unclear, ask.
+4. Find each repository's environment: its `environment:` command, otherwise the repo's `.venv`, conda
+   environment, `requirements*.txt`, `pyproject.toml` or lock file. Copies of remote repositories have
+   none (`environment: none`). If it is still unclear for a repository you need to run, ask.
 
 ## Data safety (applies throughout)
 - Never copy patient images, masks, raw data, per-case results or clinical records into the paper
   repository. Scripts there read them in place. Only figures, tables and text go into the paper repo.
 - No identifiers (names, hospital numbers, dates, case IDs) in figures, file names, tables, captions,
   LaTeX comments or `notes/`. Relabel cases.
-- Run code only in the code repo's own environment. Read-only commands and the paper's own plotting and
-  table scripts are fine. **Never start training**, and do not run inference or analysis scripts of the
+- Run code only in a local repository's own environment, never in a copy of a remote one. Read-only
+  commands and the paper's own plotting and table scripts are fine. **Never start training**, and do not run inference or analysis scripts of the
   code repo without asking. Never edit the code repository.
 - Make sure the paper's `.gitignore` excludes data files; if it does not, propose adding
   `*.nii* *.dcm *.h5 *.hdf5 *.npy *.npz *.mat *.pkl *.pt *.pth *.ckpt *.csv data/` (allow a specific
@@ -60,10 +66,20 @@ values. Code alone does not show what matters to the paper, so do not draft from
    marked as yours): per subsection, what goes in the main text, what goes in Supporting Information,
    and what is left out. The author's notes win over the similar papers. Show the plan to the user
    with the draft.
-4. Map the repository: README, entry points (train, predict, evaluate), configuration files, launch or
-   job scripts, and the saved configuration or log of the run the paper reports (`run:` in `CLAUDE.md`).
-   If the pipeline is built on a framework (e.g. nnU-Net, MONAI), note the framework, its version and
-   its plan or config file; describe what the paper changed and cite the framework for the rest.
+4. Map each repository for its `role:`: README, entry points (train, predict, evaluate), configuration
+   files, launch or job scripts, and the saved configuration or log of the run the paper reports (its
+   `run:`). Take each detail from the repository that did that step: training details from the training
+   repository, inference, post-processing and metrics from the testing repository. If the pipeline is
+   built on a framework (e.g. nnU-Net, MONAI), note the framework, its version and its plan or config
+   file; describe what the paper changed and cite the framework for the rest.
+   When the work is split across repositories, also check the hand-over between them, and report any
+   mismatch to the user: the testing code loads the model the reported run produced (weights file,
+   run name), and pre-processing at inference (resampling, normalisation, cropping, input channels)
+   matches training.
+   In copies of remote repositories, paths and hostnames point to the remote machine and will not
+   resolve here. Read them for meaning (which dataset, split file or run they refer to); never put them
+   in the paper. If a config or log the paper needs is only on the remote machine, ask the author to
+   copy it.
 5. Extract each detail below that applies, **exactly as written in the code**, no rounding or unit
    changes (write `3e-4` as $3\times10^{-4}$, not "about 0.0003"). Extract all of them even if the plan
    leaves some out: the provenance file is the full record.
@@ -76,20 +92,24 @@ values. Code alone does not show what matters to the paper, so do not draft from
    - augmentations, each with its parameter values and probability
    - post-processing (largest connected component, hole filling, label corrections)
    - metrics and statistics as implemented (e.g. which HD percentile, which ICC form, test used)
-   - software versions (Python, framework, key packages) from the lock file or
-     `<env> -m pip list` / `conda list`; hardware and training time only if a log records them
+   - software versions (Python, framework, key packages) for each repository, from its lock file or
+     `<env> -m pip list` / `conda list`. For a copy of a remote repository with unpinned requirements,
+     ask the author for `pip freeze` (or `conda list`) from the remote environment, or leave a `\todo`.
+     If training and testing used different versions, report both. Hardware and training time only if
+     a log records them
 6. Where the value comes from matters. Prefer, in order: the saved config or log of the reported run >
    arguments in its launch script > config file > defaults in the code > library defaults (give the
    library version). If two sources disagree, or the code disagrees with the author's notes, report both
    to the user rather than choosing.
 7. Write `notes/code-provenance.md` in the paper repo: one table row per detail with **Detail | Value |
-   Source** (`<repo>@<short hash>:<path>:<line>`) **| Kind** (run log, launch args, config, code default,
+   Source** (`<name>@<short hash>:<path>:<line>`) **| Kind** (run log, launch args, config, code default,
    library default) **| Used in** (section file, Supporting Information, or "not reported"). Add a header
-   line with each repository, commit and date read. Keep it current when you redraft.
+   line per repository: name, role, path, origin (local or copied from which host), commit and
+   date read. Keep it current when you redraft.
 8. Draft the Methods following the notes, the detail plan and the writing rules of
    `../draft-section/SKILL.md`. Copy values from the provenance file only. After each sentence that
    states a code-derived value, add a LaTeX comment on the same line:
-   `% src: <repo>@<hash>:<path>:<line>`. Details the plan sends to Supporting Information go in a table
+   `% src: <name>@<hash>:<path>:<line>`. Details the plan sends to Supporting Information go in a table
    there, with the same sources in comments.
 9. The code does not settle these, so take them from the author's notes or write `\todo{}`, and never
    fill them in yourself: ground-truth annotators and their experience, review of labels, ethics
@@ -100,7 +120,8 @@ values. Code alone does not show what matters to the paper, so do not draft from
 ## B. Figures and tables from results
 1. Read the author's notes for the Results (`notes/results.md`) and the Results of the similar papers
    from step A.2: they decide which comparisons matter and what goes in the main text or Supporting
-   Information. Inspect each results file in place with the code environment: columns, number of rows,
+   Information. Inspect each results file in place with the environment of a local repository (usually
+   the one that made it): columns, number of rows,
    missing values, units. Print only summaries, not per-case rows. If neither the request nor the notes
    say which figures and tables to make, propose the category defaults from `../../references/figures-tables.md` (for
    segmentation: best/median/worst cases by DSC, accuracy table, Bland-Altman plots and agreement table
@@ -118,8 +139,8 @@ values. Code alone does not show what matters to the paper, so do not draft from
      from the code repo's own results; state the summary statistic and normality test used
    - `make_tables.py` also writes `notes/results-numbers.md`: every number the Results text quotes,
      formatted as in the tables, with the file it came from. Results prose takes numbers from there only.
-4. Run both scripts with the code environment, e.g. `<env python> scripts/make_figures.py`, from the
-   paper repo. If a needed result does not exist (e.g. per-case volumes), say which script in the code
+4. Run both scripts with the environment of a local repository (usually the testing or analysis one),
+   e.g. `<env python> scripts/make_figures.py`, from the paper repo. If a needed result does not exist (e.g. per-case volumes), say which script in the code
    repo would produce it and ask before running anything there.
 5. Check every output: look at each figure (fonts readable at print size, labels and units, colours,
    no identifiers or burned-in text, panels match the captions); check each table against
@@ -135,5 +156,6 @@ values. Code alone does not show what matters to the paper, so do not draft from
 2. Run `git status` in the paper repo. Only `sections/`, `figures/`, `tables/`, `scripts/` and `notes/`
    should have changed; no data files. Stop and tell the user if anything else appears.
 3. Tell the user: what was drafted or generated, the detail plan used, the commit(s) described,
-   code details left out of the text or moved to Supporting Information, conflicts between sources,
+   code details left out of the text or moved to Supporting Information, conflicts between sources
+   (including mismatches between training and testing repositories), missing commits of remote copies,
    every `\todo` left in, how to rerun the scripts (exact command), and anything you did not run.
