@@ -1,13 +1,15 @@
 # mrphys-writing
 
-A Claude Code plugin for drafting and reviewing papers in the group's house style. It has two skills:
+A Claude Code plugin for drafting and reviewing papers in the group's house style. It has three skills:
 
 - **draft-section** writes or rewrites a section (Introduction, Methods, Results, Discussion,
   Conclusion, abstract) from your notes, an outline or a rough draft.
+- **draft-from-code** writes the Methods from your notes and your code repository, recording where every
+  detail came from, and writes scripts that turn your results files into journal-standard figures and tables.
 - **style-review** checks a manuscript against the group style guide and reports or applies fixes.
 
-Both skills load the same style guide (`references/style-guide.md`), so changing the guide changes how
-both of them behave.
+All skills load the same style guide (`references/style-guide.md`), so changing the guide changes how
+all of them behave.
 
 ---
 
@@ -41,6 +43,7 @@ Then fill it in. The fields that matter most:
 | Core claims | What the paper must convince a reviewer of. Drafts are built around these claims. |
 | Paper-specific notation | Symbols and terms defined in this paper. These override the general guide. |
 | Files | Where the `.tex`, `.bib` and figures live. |
+| Code and results | One entry per code repository (e.g. training and testing kept apart), each with its role, commit, run and Python environment; results files. Only needed for draft-from-code. |
 
 If `CLAUDE.md` is missing, the skills guess the category from the paper and tell you which one they used.
 
@@ -59,7 +62,49 @@ What to expect:
   `\cite{TODO:<what is needed>}`. Search for `TODO:` before submitting.
 - If the journal, the section or the main claim is unclear, it asks one question before drafting.
 
-### 4. Review a manuscript
+### 4. Draft Methods, figures and tables from code
+1. Fill in "Code and results" in the paper's `CLAUDE.md`: one entry per code repository (local path or
+   GitHub URL, role, commit, run, environment), the results files, and 1–3 `similar papers` whose level
+   of detail you want.
+   - **Training and testing in different repositories** (e.g. training on a remote GPU machine, testing
+     locally): list both, each with its role. Details are taken from the repository that did each step,
+     and it checks that testing loads the reported model and pre-processes the images as training did.
+   - **Code on a remote machine:** copy the repository (and the run's saved config and logs) to your
+     computer, set `origin:` to where it came from and `environment: none`. It is read, never run; its
+     remote paths are read for meaning and kept out of the paper. If the copy has no `.git`, paste the
+     output of `git rev-parse HEAD` from the remote machine as its `commit:`.
+2. **Write short Methods notes first (recommended).** Copy `templates/methods-notes.md` to the paper's
+   `notes/methods.md` and fill in bullet points: the subsections, what each must say and how deep, what
+   goes to Supporting Information, why you made the main design choices, and what the code does not
+   contain (ground truth, ethics, cohort). The code knows the values but not what matters to the paper,
+   so a draft from code alone describes everything at the same depth. Without notes the skill offers to
+   write an outline for you to edit first.
+3. Then ask, for example:
+```
+Draft the Methods from my notes in notes/methods.md and the code
+Make the best/median/worst figure and the Bland-Altman plots from the test results
+Make the accuracy table from results/test_metrics.csv
+```
+or call `/mrphys-writing:draft-from-code`.
+
+What to expect:
+- A short **detail plan** (main text / Supporting Information / left out per subsection), based on your
+  notes and the similar papers, shown with the draft.
+- **Methods** with values copied exactly from the code (loss, optimiser, learning rate and schedule,
+  epochs, batch size, splits, augmentations with their values, pre- and post-processing, decision logic,
+  software versions). Each sentence carries a `% src: name@hash:path:line` comment, and
+  `notes/code-provenance.md` lists every detail with its source. Check that file.
+- `\todo{}` for what code cannot tell it: annotators, ethics, consent, cohort, acquisition, hardware
+  (unless logged) and the reasons for design choices.
+- **Figures and tables** made by `scripts/make_figures.py` and `scripts/make_tables.py` in the paper
+  repo, which read the results where they are and write `figures/*.pdf` and `tables/*.tex` (booktabs).
+  Rerun them whenever the results change. Standards are in `references/figures-tables.md`; your venue
+  and `CLAUDE.md` override them. Numbers quoted in Results come from `notes/results-numbers.md`.
+- **Data safety:** patient images, masks and per-case data are never copied into the paper repo, nothing
+  identifying goes into figures or tables, scripts run in the code repo's own environment, and training is
+  never rerun. It asks before running anything in the code repo.
+
+### 5. Review a manuscript
 ```
 Style-review sections/methods.tex
 Check main.tex against the group style and apply the edits
@@ -73,7 +118,7 @@ sections/methods.tex:42 — Units — "1.5 T" should be "1.5T"
 ```
 Ask it to "apply the edits" if you want the changes made in the file.
 
-### 5. Run the linter on its own (optional, no Claude needed)
+### 6. Run the linter on its own (optional, no Claude needed)
 The mechanical checks (banned phrases, preferred spellings, acronyms used before they are defined) can
 be run directly. It needs only standard Python:
 ```
@@ -93,9 +138,12 @@ Output lines look like `file:line: [rule] message`.
 | `references/venues/<venue>.md` | Journal-specific rules (*no files written yet*) | Adding MRM, JCMR etc. Name the file after the `venue:` value in `CLAUDE.md` |
 | `references/lint-rules.json` | Rules the linter checks automatically | A rule can be checked with a regex |
 | `references/exemplars/<category>/<section>.md` | Model paragraphs from group papers, with notes on why each one is a good example | You want drafts to imitate a better paragraph |
+| `references/figures-tables.md` | Standards for generated figures and tables (sizes, fonts, colours, booktabs, data safety, default figures per category) | A figure or table rule changes for the whole group |
 | `references/open-questions.md` | Conventions the group has not settled, and the decisions made so far | Recording a new decision |
-| `skills/*/SKILL.md` | Step-by-step instructions each skill follows | Changing what a skill *does*, not the style |
+| `skills/*/SKILL.md` | Step-by-step instructions each skill follows (`draft-section`, `draft-from-code`, `style-review`) | Changing what a skill *does*, not the style |
 | `templates/paper-CLAUDE.md` | Per-paper setup file | Adding a field the skills should read |
+| `templates/methods-notes.md` | Notes template authors fill in before draft-from-code drafts Methods | Changing what authors are asked for |
+| `templates/figure_style.py` | Shared plotting and table helper that draft-from-code copies into each paper's `scripts/` | Changing figure defaults (fonts, widths, palette) for new papers |
 | `.claude-plugin/plugin.json` | Plugin name and version | Every release |
 
 The more specific file wins: paper `CLAUDE.md` > venue file > category file > `style-guide.md`.
@@ -136,7 +184,7 @@ or add the folder as a local marketplace:
 /plugin marketplace add /path/to/mrphys_writing_skills
 /plugin install mrphys-writing@mrphys
 ```
-Then run both skills on a paper you know well and check that the change shows up.
+Then run the skills on a paper you know well and check that the change shows up.
 
 ### Publish a change
 1. Make the change on a branch and open a pull request, so the group can agree on style changes.

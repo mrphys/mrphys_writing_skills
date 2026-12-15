@@ -16,7 +16,8 @@ description: Review an mrphys manuscript or section (.tex) against the group's h
 3. Read the target text section by section and check it against each part of the style guide:
    voice/tense, notation consistency (including against the paper's own earlier definitions), abbreviation
    definitions, units and number formatting, section structure, figure/table references and captions,
-   and claim strength.
+   and claim strength. Check figure and table files against `../../references/figures-tables.md`
+   (booktabs and no vertical rules, fonts, colour-blind-safe colours, no identifiers).
 4. Check things the linter cannot: logical flow between paragraphs, claims unsupported by the Results,
    Methods details a reader would need to reproduce the work, and inconsistencies between abstract, body
    and conclusion.
